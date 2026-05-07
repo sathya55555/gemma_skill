@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Regex Tester Skill</title>
+</head>
+<body>
+<script>
+  window.ai_edge_gallery_get_result = async function (dataStr) {
+    try {
+      const { pattern, flags, input } = JSON.parse(dataStr);
+
+      if (!pattern || input === undefined) {
+        return JSON.stringify({ error: "Missing required fields: 'pattern' and 'input'." });
+      }
+
+      const resolvedFlags = flags || "g";
+
+      let regex;
+      try {
+        regex = new RegExp(pattern, resolvedFlags);
+      } catch (e) {
+        return JSON.stringify({ error: "Invalid regex pattern: " + e.message });
+      }
+
+      const matches = [];
+      let m;
+
+      // Use matchAll for global flag, exec loop otherwise
+      if (resolvedFlags.includes("g")) {
+        const iter = input.matchAll(regex);
+        for (const match of iter) {
+          matches.push({
+            match: match[0],
+            index: match.index,
+            groups: match.slice(1).length > 0 ? match.slice(1) : [],
+            namedGroups: match.groups || null
+          });
+        }
+      } else {
+        m = regex.exec(input);
+        if (m) {
+          matches.push({
+            match: m[0],
+            index: m.index,
+            groups: m.slice(1).length > 0 ? m.slice(1) : [],
+            namedGroups: m.groups || null
+          });
+        }
+      }
+
+      return JSON.stringify({
+        result: {
+          pattern: pattern,
+          flags: resolvedFlags,
+          input: input,
+          totalMatches: matches.length,
+          matches: matches
+        }
+      });
+
+    } catch (e) {
+      return JSON.stringify({ error: "Unexpected error: " + e.message });
+    }
+  };
+</script>
+</body>
+</html>
